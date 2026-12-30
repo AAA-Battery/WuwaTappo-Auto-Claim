@@ -28,7 +28,7 @@ from core import ApiClient, ApiError, TransportError, Engine, AUTH_CODES, CHEST_
 from ui_sync import read_tappo_click_count, set_chests_hidden, set_tappo_click_state, deduct_tappo_clicks, sync_after_claim, ensure_webview2_cdp_env, restart_tappo_for_ui_sync, launch_tappo_process
 from idle_activity import MANUAL_CLICK_INTERVAL_SECONDS, run_idle_activity, add_f15_clicks
 
-VERSION = '1.3.0'
+VERSION = '1.3.1'
 STOP_FILE = DATA_DIR / 'stop.flag'
 SHOW_FILE = DATA_DIR / 'show.flag'
 CONFIG_FILE = DATA_DIR / 'config.json'
@@ -809,8 +809,15 @@ class TrayApp:
                     )
                 if self.tappo_click_sync_pending and not self.tappo_click_sync_inflight:
                     self.sync_tappo_click_state(data['gross'], data['consumed'])
-                if self.active.is_set() and not self.ui_sync_warned:
-                    self.set_status('Waiting for server cooldown...')
+                if self.active.is_set():
+                    # Always replace the previous text: the server just answered, so an old
+                    # "Connection error" or "Checking server time" is no longer true.
+                    if not self.ui_sync_warned:
+                        self.set_status('Waiting for server cooldown...')
+                    elif self.ui_restart_running:
+                        self.set_status('Waiting for server cooldown. Restarting Tappo to restore UI sync...', 'waiting')
+                    else:
+                        self.set_status('Waiting for server cooldown. UI sync unavailable; try Re-sync Tappo UI.', 'waiting')
             elif event == 'tappo_click_sync_result':
                 if data['generation'] == self.tappo_click_sync_generation:
                     self.tappo_click_sync_inflight = False

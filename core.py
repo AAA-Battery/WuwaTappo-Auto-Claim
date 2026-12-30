@@ -233,7 +233,13 @@ class Engine:
                 continue
             last = self.attempts.get(slot, {})
             if last.get('cycle') == deadline:
-                if last.get('outcome') == 'success' or now < last.get('retry_after', 0):
+                # The server reports deadline 0 for every ready chest, so the same value does
+                # not mean the same cycle: a success only counts until its cooldown ends.
+                if last.get('outcome') == 'success':
+                    blocked_until = last.get('next', 0) + 1
+                else:
+                    blocked_until = last.get('retry_after', 0)
+                if now < blocked_until:
                     continue
             if not allow_claim or not self.should_claim():
                 self.emit('ready', slot=slot)

@@ -2,7 +2,7 @@
 
 An unofficial Windows system-tray helper that claims a Wuwa Tappo chest after the server says its cooldown has ended. It does not shorten or bypass the server cooldown.
 
-**Latest release:** [WuwaTappoAutoClaim-v1.3.0.zip](https://github.com/AAA-Battery/WuwaTappo-Auto-Claim/releases/download/v1.3.0/WuwaTappoAutoClaim-v1.3.0.zip)
+**Latest release:** [WuwaTappoAutoClaim-v1.3.1.zip](https://github.com/AAA-Battery/WuwaTappo-Auto-Claim/releases/download/v1.3.1/WuwaTappoAutoClaim-v1.3.1.zip)
 
 **License:** [MIT](LICENSE)
 
@@ -29,7 +29,7 @@ The service remains authoritative. It may reject a claim during cooldown, after 
 
 ## Install and run the prebuilt app
 
-1. Download `WuwaTappoAutoClaim-v1.3.0.zip` from the [v1.3.0 GitHub Release](https://github.com/AAA-Battery/WuwaTappo-Auto-Claim/releases/tag/v1.3.0).
+1. Download `WuwaTappoAutoClaim-v1.3.1.zip` from the [v1.3.1 GitHub Release](https://github.com/AAA-Battery/WuwaTappo-Auto-Claim/releases/tag/v1.3.1).
 2. Extract the whole ZIP to a folder. Keep `_internal` beside `WuwaTappoAutoClaim.exe`.
 3. Open Wuwa Tappo and log in.
 4. Run `WuwaTappoAutoClaim.exe` and approve the Administrator prompt each time it starts. Choose **Re-pair Session** if needed. Pairing restarts Wuwa Tappo once to read its own WebView2 session cookie; log in again if needed.
@@ -43,7 +43,12 @@ When a newer helper version starts, it asks older running helper processes to cl
 
 From version 1.3.0, open **Settings** (the gear at the bottom left) and choose **Check for updates**. If a newer GitHub Release exists, choose **Update now**. The app downloads the release ZIP, verifies its SHA-256 against the `.sha256` file attached to the same release, replaces its own files, and restarts. Your session, claim history and settings are kept (they live in `%LOCALAPPDATA%\WuwaTappoAutoClaim`). A release without a `.sha256` file is never installed. If anything fails, the previous version is restored. The app also checks quietly a few seconds after it starts and only shows **⚙ Update available**; it never installs without your click. When running from source, the button only opens the release page.
 
-Versions before 1.3.0 have no updater, so install 1.3.0 manually once as described above.
+Versions before 1.3.0 have no updater, so install the latest version manually once as described above.
+
+## Version 1.3.1
+
+- Fix auto-claim stopping after one round while the chests show **Ready**: the Tappo server now reports a deadline of 0 for every ready chest, which the tool mistook for a chest it had already claimed.
+- Fix the status line staying on **Checking server time...** or **Connection error** after the server answers again.
 
 ## Version 1.3.0
 

@@ -1,3 +1,4 @@
+import json
 import sys
 import tempfile
 import unittest
@@ -51,6 +52,15 @@ class FakeApi:
             'asset_type': 'character_skin',
             'rarity_type': 'common'
         }
+
+class ZeroWhenReadyApi(FakeApi):
+    """Server behaviour since 2026-12-30: a chest that is ready has deadline 0."""
+    def me(self):
+        info = super().me()
+        for key in ('left_treasure_chest', 'right_treasure_chest'):
+            if info[key] <= self.clock.now() * 1000:
+                info[key] = 0
+        return info
 
 class Tests(unittest.TestCase):
     def setUp(self):
@@ -229,6 +239,33 @@ class Tests(unittest.TestCase):
         engine.emit = lambda n, **kw: events.append((n, kw))
         engine.step()
         self.assertEqual(self._statuses(events)[0]['left'], 0)
+
+    def test_claims_every_cycle_when_server_reports_zero_for_ready_chests(self):
+        api = ZeroWhenReadyApi(-1, -1, balance=100_000)
+        api.info['total_click_count'] = 100_000
+        api.info['total_click_consume'] = 0
+        engine = Engine(api, self.path)
+        end = api.clock.value + 2 * 3600
+        while api.clock.value < end:
+            api.clock.value += engine.step()
+        slots = [slot for slot, _ in api.calls]
+        self.assertEqual((slots.count('left'), slots.count('right')), (4, 4))
+
+    def test_zero_deadline_is_not_claimed_twice_while_user_me_is_stale(self):
+        api = ZeroWhenReadyApi(-1, 100)
+        engine = Engine(api, self.path)
+        api.stale = api.me()
+        engine.step()
+        api.clock.value += 60
+        engine.step()
+        self.assertEqual(api.calls, [('left', 5000)])
+
+    def test_journal_stuck_on_zero_by_an_older_version_recovers(self):
+        self.path.write_text(json.dumps({'account': 'a', 'attempts': {
+            'left': {'cycle': 0.0, 'outcome': 'success', 'retry_after': NOW - 7200}}}), encoding='utf8')
+        api = ZeroWhenReadyApi(-1, 100)
+        Engine(api, self.path).step()
+        self.assertEqual(api.calls, [('left', 5000)])
 
     def test_account_change_stops_claim(self):
         api = FakeApi(-1, -1)

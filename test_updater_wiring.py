@@ -98,8 +98,8 @@ class InstallDirTests(unittest.TestCase):
             del sys.frozen
             sys.executable = original_exe
 
-    def test_version_is_1_3_0(self):
-        self.assertEqual(main.VERSION, '1.3.0')
+    def test_version_is_1_3_1(self):
+        self.assertEqual(main.VERSION, '1.3.1')
 
 
 if __name__ == '__main__':
